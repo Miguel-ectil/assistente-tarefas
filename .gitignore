@@ -1,0 +1,22 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Banco de dados
+*.db
+
+# Node
+node_modules/
+
+# Arquivos temporários
+.DS_Store
