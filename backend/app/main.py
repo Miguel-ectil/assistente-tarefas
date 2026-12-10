@@ -7,7 +7,10 @@ from app.database.connection import Base, engine, get_db
 from app.models.tarefa import Tarefa
 from app.schemas.tarefa import TarefaCreate, TarefaUpdate, TarefaResponse
 from app.services import tarefa_service
+import httpx
 
+from app.schemas.chat import ChatRequest, ChatResponse
+from app.services.ollama_service import conversar
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -95,3 +98,22 @@ def excluir_tarefa(
         )
 
     tarefa_service.excluir_tarefa(db, tarefa)
+    
+    
+@app.post("/chat", response_model=ChatResponse)
+def chat(dados: ChatRequest):
+    try:
+        resposta = conversar(dados.mensagem)
+        return {"resposta": resposta}
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="O Ollama demorou para responder."
+        )
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=502,
+            detail="Não foi possível comunicar com o Ollama."
+        )
