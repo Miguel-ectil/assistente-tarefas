@@ -101,9 +101,9 @@ def excluir_tarefa(
     
     
 @app.post("/chat", response_model=ChatResponse)
-def chat(dados: ChatRequest):
+def chat(dados: ChatRequest, db: Session = Depends(get_db)):
     try:
-        resposta = conversar(dados.mensagem)
+        resposta = conversar(dados.mensagem, db)
         return {"resposta": resposta}
 
     except httpx.TimeoutException:
